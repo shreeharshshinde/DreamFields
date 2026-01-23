@@ -3,86 +3,47 @@
 @tailwind components;
 @tailwind utilities;
 
-
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  body {
+    @apply bg-background text-gray-800 font-sans antialiased;
+    margin: 0;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading text-primary;
+  }
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white font-bold py-2 px-6 rounded-2xl hover:bg-opacity-90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1;
+  }
+  
+  .card-glass {
+    @apply bg-white bg-opacity-80 backdrop-blur-md border border-white/50 shadow-lg rounded-3xl;
+  }
 }
 
-
-.fredericka-the-great-regular {
-  font-family: "Fredericka the Great", serif;
-  font-weight: 400;
-  font-style: normal;
-}
-
-.nunito-font {
-  font-family: "Nunito", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 500;
-  font-style: normal;
-}
-
-.duolingo-font{
-  font-family: "Feather Bold";
-}
-
-
-*{
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-
-
+/* Animations that are not in Tailwind config yet or legacy */
 .snowflake {
-  animation-name: fall, drift; /* Apply animations */
+  animation-name: fall, drift; 
 }
 
+@keyframes fall {
+  0% { transform: translateY(-10vh); }
+  100% { transform: translateY(100vh); }
+}
 
+@keyframes drift {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(20px); }
+  100% { transform: translateX(0); }
+}
+
+/* Custom font classes if needed for overrides, but prefer Tailwind utilities */
 .fredericka-the-great-regular {
-  font-family: "Fredericka the Great", serif;
-  font-weight: 400;
-  font-style: normal;
+  font-family: "Fredericka the Great", cursive;
 }
-
 .nunito-font {
   font-family: "Nunito", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 500;
-  font-style: normal;
-}
-
-.duolingo-font{
-  font-family: "Feather Bold";
-}
-
-
-*{
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-15px);
-  }
-}
-
-.floating {
-  animation: float 3s ease-in-out infinite;
 }

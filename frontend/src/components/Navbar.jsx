@@ -11,33 +11,32 @@ const Navbar = () => {
   };
 
   return (
-    <header className="fixed top-0 w-full d-flex align-items-center bg-white shadow-md z-10">
+    <header className="fixed top-0 w-full d-flex align-items-center bg-primary/95 backdrop-blur-sm shadow-lg z-50 transition-all duration-300">
       <div className="container mx-auto px-4 flex items-center justify-between h-16 ">
-        
+
         {/* Logo */}
         <a href="#hero" className="flex items-center space-x-2">
           <img src={logo} alt="DreamFields Logo" className="h-8" />
-          <h1 className="translate-y-1 font-bold text-xl">DreamFields</h1>
+          <h1 className="translate-y-1 font-heading text-xl text-white tracking-wider">DreamFields</h1>
         </a>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex translate-y-2 space-x-8 text-black font-bold text-lg ">
+        <nav className="hidden lg:flex translate-y-2 space-x-8 text-white font-bold text-lg font-sans">
           <ul className="flex space-x-6 lg:items-center">
-            <li><a href="#hero" className="hover:text-gray-600">Home</a></li>
-            <li><a href="#about" className="hover:text-gray-600">About</a></li>
-            <li><a href="#features" className="hover:text-gray-600">Features</a></li>
-            <li><a href="#contact" className="hover:text-gray-600">Contact Us</a></li>
+            <li><a href="#hero" className="hover:text-secondary transition-colors">Home</a></li>
+            <li><a href="#about" className="hover:text-secondary transition-colors">About</a></li>
+            <li><a href="#features" className="hover:text-secondary transition-colors">Features</a></li>
+            <li><a href="#contact" className="hover:text-secondary transition-colors">Contact Us</a></li>
           </ul>
         </nav>
 
         {/* Desktop Buttons */}
         <div className="hidden lg:flex space-x-3">
-          <CButton text={"login"} link={"/login"} color={true} />
-          <CButton text={"signup"} link={"/signup"} color={true} />
+          <CButton text={"Start Adventure"} link={"/dashboard"} color={true} />
         </div>
 
         {/* Mobile Menu Icon */}
-        <div className="lg:hidden text-2xl text-black cursor-pointer" onClick={toggleMenu}>
+        <div className="lg:hidden text-2xl text-white cursor-pointer" onClick={toggleMenu}>
           {isMenuOpen ? <FaTimes /> : <FaBars />}
         </div>
       </div>
@@ -52,8 +51,7 @@ const Navbar = () => {
             <li><a href="#contact" onClick={toggleMenu} className="w-full text-lg text-gray-800 hover:text-gray-600">Contact Us</a></li>
           </ul>
           <div className="flex flex-col space-y-3 w-full">
-            <CButton text={"login"} link={"/login"} color={true} />
-            <CButton text={"signup"} link={"/signup"} color={true} />
+            <CButton text={"Start Adventure"} link={"/dashboard"} color={true} />
           </div>
         </div>
       )}
