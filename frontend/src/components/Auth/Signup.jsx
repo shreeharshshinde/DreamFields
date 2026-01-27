@@ -3,6 +3,7 @@ import axios from 'axios';
 import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import { useNavigate } from 'react-router-dom';
 import Snowfall from 'react-snowfall';
+import config from '../../config';
 
 const Signup = () => {
   const [name, setName] = useState('');
@@ -20,7 +21,7 @@ const Signup = () => {
     e.preventDefault();
 
     try {
-      await axios.post('https://dreamfields-nj62.onrender.com/api/v1/signup', {
+      await axios.post(`${config.API_BASE_URL}/signup`, {
         name,
         email,
         age,

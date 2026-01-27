@@ -72,7 +72,7 @@ exports.submitAnswers = async (req, res) => {
             return res.status(400).json({ message: 'Answers and quiz both fields are required' });
         }
         const answerPayload = {
-            question: latestQuiz.questions,
+            questions: latestQuiz.questions,
             answers: answers
         };
 
@@ -107,20 +107,26 @@ async function getRecommendations(answerPayload) {
     return new Promise((resolve, reject) => {
         let pyshell = new PythonShell('./scripts/get_recommendations.py');
 
-        const prompt = {
-            answer: `(Give me recommendations based on this quiz) {\"question\": ${JSON.stringify(answerPayload.question)}, \"answers\": ${JSON.stringify(answerPayload.answers)}}. Based on this, recommend fields of interest for me in a structured JSON format. Provide an array named 'recommended_fields' containing objects with 'field', 'percent_interest', and 'description' for each recommended area. Each object should be structured as follows: {\"field\": \"Field Name\", \"percent_interest\": InterestValue, \"description\": \"Brief description\"}. Provide an overall recommendation based on the quiz, not question-by-question. Avoid extra comments.`
-        };
+        // Send the raw answerPayload (contains {questions, answers})
+        pyshell.send(JSON.stringify(answerPayload));
 
-        // Send the answer payload to the Python script
-        pyshell.send(JSON.stringify(prompt));
         pyshell.on('message', function (message) {
             try {
+                // The python script now ensures a clean JSON string is printed
                 const recommendations = JSON.parse(message);
-                resolve(recommendations);
+
+                // Check if python returned an error
+                if (recommendations.error) {
+                    console.error("Python script error:", recommendations.error);
+                }
+
+                resolve(JSON.stringify(recommendations)); // Returning string to match caller expectation of JSON.parse
             } catch (err) {
+                console.error("Failed to parse python response:", message);
                 reject(new Error("Failed to parse recommendations from Python."));
             }
         });
+
         // Handle errors in executing the Python script
         pyshell.end((err) => {
             if (err) {

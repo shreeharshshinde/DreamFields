@@ -3,9 +3,11 @@ const { config } = require("dotenv");
 const mongoose = require("mongoose");
 
 // Importing the environment variables using the dotenv library
-require("dotenv").config();
+const path = require('path');
+require("dotenv").config({ path: path.resolve(__dirname, '../.env') });
 
 const dbConnect = () => {
+	console.log("Connecting to DB. URL exists:", !!process.env.DATABASE_URL);
 	mongoose.connect(process.env.DATABASE_URL, {})
 		.then(() => console.log("DB connected successfully"))
 		.catch((err) => {
@@ -15,4 +17,4 @@ const dbConnect = () => {
 		});
 };
 
-module.exports = dbConnect ;
+module.exports = dbConnect;

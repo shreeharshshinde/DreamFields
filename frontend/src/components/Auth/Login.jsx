@@ -4,6 +4,7 @@ import axios from 'axios';
 import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import { useNavigate } from 'react-router-dom';
 import Snowfall from 'react-snowfall';
+import config from '../../config';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -17,7 +18,7 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      await axios.post('https://dreamfields-nj62.onrender.com/api/v1/login', {
+      await axios.post(`${config.API_BASE_URL}/login`, {
         email,
         password,
       });
