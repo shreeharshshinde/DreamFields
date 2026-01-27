@@ -1,49 +1,83 @@
-/* ./src/index.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scroll-behavior: smooth;
+}
+
 @layer base {
   body {
-    @apply bg-background text-gray-800 font-sans antialiased;
+    @apply bg-background text-text-main font-sans antialiased;
     margin: 0;
   }
-  
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-heading text-primary;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading text-primary-dark;
   }
 }
 
 @layer components {
+
+  /* Modern Button Styles */
   .btn-primary {
-    @apply bg-primary text-white font-bold py-2 px-6 rounded-2xl hover:bg-opacity-90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1;
+    @apply bg-gradient-to-r from-primary to-primary-light text-white font-bold py-3 px-8 rounded-full hover:shadow-glow hover:-translate-y-1 transition-all duration-300 ease-in-out;
   }
-  
+
+  .btn-secondary {
+    @apply bg-white text-primary font-bold py-3 px-8 rounded-full border-2 border-primary/20 hover:bg-primary/5 hover:border-primary/40 transition-all duration-300;
+  }
+
+  /* Glassmorphism Cards */
   .card-glass {
-    @apply bg-white bg-opacity-80 backdrop-blur-md border border-white/50 shadow-lg rounded-3xl;
+    @apply bg-white/70 backdrop-blur-md border border-white/60 shadow-glass rounded-3xl;
+  }
+
+  /* Input Fields */
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all;
   }
 }
 
 /* Animations that are not in Tailwind config yet or legacy */
 .snowflake {
-  animation-name: fall, drift; 
+  animation-name: fall, drift;
 }
 
 @keyframes fall {
-  0% { transform: translateY(-10vh); }
-  100% { transform: translateY(100vh); }
+  0% {
+    transform: translateY(-10vh);
+  }
+
+  100% {
+    transform: translateY(100vh);
+  }
 }
 
 @keyframes drift {
-  0% { transform: translateX(0); }
-  50% { transform: translateX(20px); }
-  100% { transform: translateX(0); }
+  0% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(20px);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
 }
 
 /* Custom font classes if needed for overrides, but prefer Tailwind utilities */
 .fredericka-the-great-regular {
   font-family: "Fredericka the Great", cursive;
 }
+
 .nunito-font {
   font-family: "Nunito", sans-serif;
 }

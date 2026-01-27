@@ -2,15 +2,12 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { motion, AnimatePresence } from 'framer-motion';
 import { StarsBackground } from '../Helper/stars-background';
 import BTN from '../Common/CButton';
 import Loader from '../Loaders/Loader1';
-
-import img1 from '../../assets/img2.png';
-import img2 from '../../assets/img2.png';
 import quizimg from '../../assets/quiz2.png'
 import config from '../../config';
-
 
 const Quiz = () => {
     const [quizData, setQuizData] = useState([]);
@@ -33,10 +30,10 @@ const Quiz = () => {
         try {
             await axios.post(`${config.API_BASE_URL}/quiz/startQuiz`);
             fetchQuiz();
-            setLoading(false);
         } catch (error) {
             console.error('Error starting the quiz:', error);
             setLoading(false);
+            toast.error("Failed to start quiz. Please try again.");
         }
     };
 
@@ -48,6 +45,7 @@ const Quiz = () => {
             setQuizStarted(true);
         } catch (error) {
             console.error('Error fetching quiz:', error);
+            toast.error("Failed to load questions.");
         } finally {
             setLoading(false);
         }
@@ -59,35 +57,19 @@ const Quiz = () => {
             ...prev,
             [questionId]: answer,
         }));
-        console.log(questionId + "=>" + answer);
     };
 
     // Submit Answers Function
     const submitAnswers = async () => {
         setLoading(true);
-        <Loader />
         try {
             await axios.post(`${config.API_BASE_URL}/quiz/submitAnswers`, { answers: selectedAnswers });
             const recommendationResponse = await axios.get(`${config.API_BASE_URL}/quiz/getLatestRecommendation`);
             setRecommendations(recommendationResponse.data.recommendation.recommendedFields || []);
-            toast.success('Answers submitted successfully and recommendations fetched!', {
-                position: "top-right",
-                autoClose: 3000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: true,
-                draggable: true,
-            });
+            toast.success('Analysis complete! Check out your recommendations.');
         } catch (error) {
-            console.error('Error submitting answers or fetching recommendation:', error);
-            toast.error('An error occurred. Please try again.', {
-                position: "top-right",
-                autoClose: 3000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: true,
-                draggable: true,
-            });
+            console.error('Error submitting answers:', error);
+            toast.error('An error occurred. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -108,149 +90,170 @@ const Quiz = () => {
         if (currentQuestionIndex > 0) {
             setCurrentQuestionIndex(currentQuestionIndex - 1);
             const prevQuestionNumber = quizData[currentQuestionIndex - 1].number;
-            setSelectedOption(selectedAnswers[prevQuestionNumber] || null); // Restore selected option for previous question
+            setSelectedOption(selectedAnswers[prevQuestionNumber] || null); 
         }
     };
 
-    return (
-        <div className="overflow-hidden min-h-screen flex flex-col items-center justify-center relative">
+    const progress = quizData.length > 0 ? ((currentQuestionIndex + 1) / quizData.length) * 100 : 0;
 
+    return (
+        <div className="relative min-h-screen font-sans text-text-main overflow-hidden bg-gradient-to-br from-background via-white to-primary/5">
             <StarsBackground />
 
-            {/* Start Quiz Section with img1 */}
-            {!quizStarted && recommendations.length === 0 && (
-                <div className="absolute inset-0 bg-cover bg-center z-20"
-                    style={{
-                        backgroundImage: `url(${img1})`,
-                        height: '100vh',
-                        width: '100vw',
-                        opacity: '100%'
-                    }}
-                >
-                    <div className="translate-y-1/4 h-full w-full ">
-                        <div className="max-w-xl w-full mx-auto z-20">
-                            <img src={quizimg} alt='quizing' />
-                            <button
-                                onClick={startQuiz}
-                                className="w-full bg-blue-600 text-white font-semibold py-3 rounded-md 
-                                transition duration-300 ease-in-out hover:bg-blue-700 mb-6 shadow-lg transform hover:scale-105"
-                                disabled={loading}
+            {/* Loading Overlay */}
+             <AnimatePresence>
+                {loading && (
+                    <motion.div 
+                        initial={{ opacity: 0 }} 
+                        animate={{ opacity: 1 }} 
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-md"
+                    >
+                        <Loader />
+                        <p className="mt-4 text-primary font-bold animate-pulse">Analyzing...</p>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+
+            {/* Main Content Area */}
+            <div className="relative z-10 flex flex-col items-center justify-center min-h-screen p-4">
+                
+                {/* 1. Intro Screen */}
+                {!quizStarted && recommendations.length === 0 && !loading && (
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="card-glass max-w-2xl w-full p-8 md:p-12 text-center"
+                    >
+                        <img src={quizimg} alt='Quiz Time' className="w-64 mx-auto mb-8 drop-shadow-lg" />
+                        <h1 className="font-heading text-4xl md:text-5xl text-primary-dark mb-4">Discover Your Future</h1>
+                        <p className="text-text-muted text-lg mb-8 leading-relaxed">
+                            Take our interactive interest assessment to unlock personalized career recommendations tailored just for you.
+                        </p>
+                        <button
+                            onClick={startQuiz}
+                            className="btn-primary w-full md:w-auto text-lg px-12"
+                        >
+                            Start Adventure
+                        </button>
+                    </motion.div>
+                )}
+
+                {/* 2. Quiz Interface */}
+                {quizStarted && quizData.length > 0 && recommendations.length === 0 && (
+                    <div className="w-full max-w-4xl">
+                        {/* Progress Bar */}
+                        <div className="mb-8 w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                            <motion.div 
+                                className="bg-primary h-2.5 rounded-full" 
+                                initial={{ width: 0 }}
+                                animate={{ width: `${progress}%` }}
+                                transition={{ duration: 0.5 }}
+                            ></motion.div>
+                        </div>
+
+                        <AnimatePresence mode='wait'>
+                            <motion.div
+                                key={currentQuestionIndex}
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -20 }}
+                                transition={{ duration: 0.3 }}
+                                className="card-glass p-8 md:p-10"
                             >
-                                {"It's Quiz O'Clock!"}
-                            </button>
-                        </div>
-                    </div>
-                    {/* Loader */}
-                    {loading && (
-                        <div className="absolute inset-0  bg-opacity-100 flex flex-col items-center justify-center z-30 backdrop-blur-sm">
-                            <Loader />
-                        </div>
-                    )}
-                </div>
-            )}
+                                <div className="flex items-start mb-6">
+                                    <span className="flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary font-bold text-xl mr-4">
+                                        {quizData[currentQuestionIndex].number}
+                                    </span>
+                                    <h2 className="text-2xl md:text-3xl font-bold text-gray-800 leading-tight">
+                                        {quizData[currentQuestionIndex].text}
+                                    </h2>
+                                </div>
 
+                                <div className="grid gap-4 md:grid-cols-1">
+                                    {Object.entries(quizData[currentQuestionIndex].options).map(([key, value]) => (
+                                        <motion.button
+                                            whileHover={{ scale: 1.01 }}
+                                            whileTap={{ scale: 0.99 }}
+                                            key={key}
+                                            onClick={() => handleOptionClick(key)}
+                                            className={`group w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center
+                                                ${selectedOption === key 
+                                                    ? "border-primary bg-primary/5 shadow-md" 
+                                                    : "border-gray-100 hover:border-primary/50 hover:bg-white"
+                                                }`}
+                                        >
+                                            <span className={`w-8 h-8 rounded-lg flex items-center justify-center mr-4 text-sm font-bold transition-colors
+                                                ${selectedOption === key ? "bg-primary text-white" : "bg-gray-100 text-gray-500 group-hover:bg-primary/20 group-hover:text-primary"}`}>
+                                                {key}
+                                            </span>
+                                            <span className={`font-medium ${selectedOption === key ? "text-primary-dark" : "text-text-main"}`}>
+                                                {value}
+                                            </span>
+                                        </motion.button>
+                                    ))}
+                                </div>
 
-            {/* Questions Section with img2 */}
-            {quizStarted && quizData.length > 0 && recommendations.length === 0 && (
-                <div className="absolute inset-0 bg-cover bg-center z-20" style={{
-                    backgroundImage: `url(${img2})`,
-                    height: '100vh',
-                    width: '100vw'
-                }}>
-                    <div className="bg-transparent translate-y-20 bg-opacity-70 p-8 rounded-lg shadow-lg max-w-4xl w-full mx-auto space-y-6">
-                        <div key={quizData[currentQuestionIndex].number} className="border p-4 rounded-xl shadow-lg bg-white">
-                            <p className="text-2xl font-bold mb-4">
-                                <span className="font-bold text-5xl text-purple-400">
-                                    {quizData[currentQuestionIndex].number < 10 ? `0${quizData[currentQuestionIndex].number}` : quizData[currentQuestionIndex].number}
-                                </span>
-                                /{quizData.length}
-                            </p>
-                            <p className="font-bold text-3xl text-gray-700 mb-6">{quizData[currentQuestionIndex].text}</p>
-                            <div className="space-y-4">
-                                {Object.entries(quizData[currentQuestionIndex].options).map(([key, value]) => (
-                                    <div
-                                        key={key}
-                                        onClick={() => handleOptionClick(key)}
-                                        className={`flex items-center space-x-4 p-3 rounded-xl cursor-pointer border-2
-                                            ${selectedOption === key ? "border-blue-500 bg-blue-500" : "border-gray-300"}
-                                            hover:border-blue-400 hover:bg-blue-50 transition duration-200 ease-in-out shadow-sm`}
+                                <div className="flex justify-between mt-10 border-t border-gray-100 pt-6">
+                                    <button
+                                        onClick={handlePreviousQuestion}
+                                        disabled={currentQuestionIndex === 0}
+                                        className={`text-text-muted hover:text-primary font-bold px-6 py-2 transition-colors ${currentQuestionIndex === 0 ? 'opacity-0 cursor-default' : ''}`}
                                     >
-                                        <span className="font-bold text-xl text-purple-500 bg-gray-200 rounded-full h-10 w-10 flex items-center justify-center">
-                                            {key.toUpperCase()}
-                                        </span>
-                                        <span className="text-gray-700 font-semibold">{value}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="flex justify-between space-x-4">
-                            {currentQuestionIndex > 0 && (
-                                <button
-                                    onClick={handlePreviousQuestion}
-                                    className="w-1/2 bg-purple-600 text-white font-semibold py-3 rounded-md transition duration-300 ease-in-out hover:bg-purple-800 shadow-lg"
-                                >
-                                    Previous
-                                </button>
-                            )}
-                            <button
-                                onClick={handleNextQuestion}
-                                className="w-1/2 bg-purple-600 text-white font-semibold py-3 rounded-md transition duration-300 ease-in-out hover:bg-purple-800 shadow-lg ml-auto"
-                            >
-                                {currentQuestionIndex < quizData.length - 1 ? 'Next' : 'Submit'}
-                            </button>
-                        </div>
-
+                                        Back
+                                    </button>
+                                    <button
+                                        onClick={handleNextQuestion}
+                                        className="btn-primary min-w-[120px]"
+                                    >
+                                        {currentQuestionIndex < quizData.length - 1 ? 'Next' : 'Finish'}
+                                    </button>
+                                </div>
+                            </motion.div>
+                        </AnimatePresence>
                     </div>
-                </div>
-            )}
+                )}
 
-            {/* Recommendations Section with img3 */}
-            {loading && (
-                <div className="absolute inset-0  bg-opacity-100 flex flex-col items-center justify-center z-30 backdrop-blur-sm">
-                    <Loader />
-                </div>
-            )}
-            {Array.isArray(recommendations) && recommendations.length > 0 && (
-                // <div className="bg-white p-8 rounded-lg shadow-lg max-w-[70%] w-full z-20 mt-8 scale-110"
-                <div className='absolute inset-0 bg-cover bg-center z-20'
-                    style={{
-                        backgroundImage: `url(${img2})`,
-                        height: '100vh',
-                        width: '100vw'
-                    }}
-                >
-                    <div className='flex flex-col items-center justify-center mt-10'>
-                        <h2 className="text-4xl text-center  font-bold text-purple-900 mb-14">
-                            Recommended Fields Based on Your Interests
-                        </h2>
-                        <div className="grid gap-6 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 max-w-7xl ">
+                {/* 3. Recommendations Screen */}
+                {!loading && Array.isArray(recommendations) && recommendations.length > 0 && (
+                     <div className="w-full max-w-6xl py-12">
+                        <motion.div 
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="text-center mb-12"
+                        >
+                            <h2 className="font-heading text-4xl md:text-5xl text-primary-dark mb-4">Your Path Awaits!</h2>
+                            <p className="text-xl text-text-muted">Based on your answers, here are the fields where you'd truly shine.</p>
+                        </motion.div>
+                        
+                        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                             {recommendations.map((rec, index) => (
-                                <div
+                                <motion.div
                                     key={index}
-                                    className="
-                            relative bg-gradient-to-br from-purple-100 to-blue-50 p-6 rounded-lg shadow-2xl transform hover:scale-105 
-                            transition-transform duration-300 ease-in-out hover:shadow-xl min-h-fit "
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: index * 0.1 }}
+                                    className="card-glass p-8 flex flex-col h-full hover:-translate-y-2 transition-transform duration-300"
                                 >
-                                    <h3 className="text-xl font-bold text-gray-800 mb-2">
-                                        {rec.field}
-                                    </h3>
-                                    <p className="text-md font-semibold text-indigo-600 bg-indigo-100 px-2 py-1 rounded-full w-fit mb-3 shadow-sm">
-                                        Interest Level: {rec.percent_interest}%
-                                    </p>
-                                    <p className="text-gray-600 mt-1 mb-14 leading-relaxed">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <span className="bg-secondary/10 text-secondary-dark px-3 py-1 rounded-full text-sm font-bold">
+                                            {rec.percent_interest}% Match
+                                        </span>
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-gray-800 mb-4">{rec.field}</h3>
+                                    <p className="text-text-muted leading-relaxed flex-grow mb-8">
                                         {rec.description}
                                     </p>
-                                    <div className="absolute bottom-4 right-4">
-                                        <BTN text={"Explore Now"} link={"/"} color={true} />
-                                    </div>
-                                </div>
+                                    <BTN text={"Explore Path"} link={"/"} color={true} className="w-full mt-auto" />
+                                </motion.div>
                             ))}
                         </div>
-                    </div>
-                </div>
-            )}
-
-            <ToastContainer />
+                     </div>
+                )}
+            </div>
+            
+            <ToastContainer position="bottom-right" theme="colored" />
         </div>
     );
 };

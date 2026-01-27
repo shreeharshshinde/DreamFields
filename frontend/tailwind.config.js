@@ -6,51 +6,57 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: "#6C63FF", // Vibrant Purple
-        secondary: "#FFD93D", // Playful Yellow
-        accent: "#FF6B6B", // Soft Red
-        background: "#F0F4F8", // Soft Cloud Blue
+        primary: {
+          DEFAULT: "#4F46E5", // Indigo 600
+          light: "#818CF8",   // Indigo 400
+          dark: "#3730A3",    // Indigo 800
+        },
+        secondary: {
+          DEFAULT: "#0EA5E9", // Sky 500
+          light: "#38BDF8",   // Sky 400
+          dark: "#0369A1",    // Sky 700
+        },
+        accent: {
+          DEFAULT: "#F43F5E", // Rose 500
+          hover: "#E11D48",   // Rose 600
+        },
+        background: "#F8FAFC", // Slate 50
         surface: "#FFFFFF",
-        success: "#4ADE80",
-        warning: "#FBBF24",
-        error: "#F87171",
+        text: {
+          main: "#1E293B",    // Slate 800
+          muted: "#64748B",   // Slate 500
+          light: "#94A3B8",   // Slate 400
+        }
       },
       fontFamily: {
-        sans: ["Nunito", "sans-serif"],
-        heading: ["Fredericka the Great", "cursive"],
-        body: ["Nunito", "sans-serif"],
+        sans: ["'Plus Jakarta Sans'", "'Nunito'", "sans-serif"],
+        heading: ["'Outfit'", "'Fredericka the Great'", "sans-serif"],
       },
-      borderRadius: {
-        'xl': '1rem',
-        '2xl': '1.5rem',
-        '3xl': '2rem',
+      boxShadow: {
+        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+        'lift': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+        'glow': '0 0 15px rgba(79, 70, 229, 0.5)',
+      },
+      backdropBlur: {
+        'xs': '2px',
       },
       keyframes: {
-        bigcubemotion: {
-          '0%, 5%': { transform: 'rotate(0turn)' },
-          '40%, 100%': { transform: 'rotate(0.5turn)' },
-        },
-        littlecubemotion: {
-          '0%, 5%': { transform: 'rotate(0turn)' },
-          '40%': { transform: 'rotate(0.5turn)' },
-          '66%': { transform: 'rotate(0.5turn) scale(2.07)' },
-          '97%, 100%': { transform: 'rotate(0.5turn) scale(2)' },
-        },
-        secretcubemotion: {
-          '0%, 5%, 40%': { transform: 'scale(0)' },
-          '67%': { transform: 'scale(1.13)' },
-          '95%, 100%': { transform: 'scale(1)' },
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         float: {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-10px)' },
+        },
+        shimmer: {
+          '100%': { transform: 'translateX(100%)' },
         }
       },
       animation: {
-        bigcubemotion: 'bigcubemotion 2s ease-in-out infinite',
-        littlecubemotion: 'littlecubemotion 2s ease-in-out infinite',
-        secretcubemotion: 'secretcubemotion 2s cubic infinite',
-        float: 'float 3s ease-in-out infinite',
+        fadeIn: 'fadeIn 0.5s ease-out forwards',
+        float: 'float 6s ease-in-out infinite',
+        shimmer: 'shimmer 2s infinite',
       },
     },
   },
