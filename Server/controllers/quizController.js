@@ -1,5 +1,5 @@
-const {Quiz , Recommendation } = require('../models/Quiz');
-const axios = require('axios'); 
+const { Quiz, Recommendation } = require('../models/Quiz');
+const axios = require('axios');
 const { PythonShell } = require('python-shell');
 
 // Function to store the quiz in the database
@@ -9,7 +9,7 @@ exports.startQuiz = async (req, res) => {
         const prompt = "(Give me 10 questions)Play a quiz with me. I want to conduct a quiz to determine the user's interest. Ask 10 questions one by one in the following format without any extra comments: Question format: Question [number]: [Question text]? A) Option A B) Option B C) Option C D) Option D E) Option E After the last question, provide a list of recommended activities based on the user's interests, structured neatly like this: Recommended Activities Based on Your Interests: 1. [Category Name]: - [Activity 1] - [Activity 2] - [Activity 3] Not more than 2. Please avoid any unnecessary comments. Play in json format so it will be easier for me to add in my backend. For example: {\"question\": [{\"number\": 1,\"text\": \"What do you enjoy doing in your free time?\",\"options\": {\"A\": \"Reading books and articles\",\"B\": \"Watching movies and TV shows\",\"C\": \"Playing sports and outdoor games\",\"D\": \"Traveling and exploring new places\",\"E\": \"Creating art and music\"}}]}";
         // const prompt = "Guve me 10-questions to determine the user's interests. Ask 10 questions one by one in this JSON format, without any extra comments: {\"question\": [{\"number\": 1, \"text\": \"Question text here?\", \"options\": {\"A\": \"Option A text\", \"B\": \"Option B text\", \"C\": \"Option C text\", \"D\": \"Option D text\", \"E\": \"Option E text\"}}]}.(Give me 10 questions)Play a quiz with me. I want to conduct a quiz to determine the user's interest. Ask 10 questions one by one in the following format without any extra comments: Question format: Question [number]: [Question text]? A) Option A B) Option B C) Option C D) Option D E) Option E After the last question, provide a list of recommended activities based on the user's interests, structured neatly like this: Recommended Activities Based on Your Interests: 1. [Category Name]: - [Activity 1] - [Activity 2] - [Activity 3] Not more than 2. Please avoid any unnecessary comments. Play in json format so it will be easier for me to add in my backend. each with a single percentage value indicating the user's interest level in that field. Use this structured format: {\"recommended_fields\": [{\"field\": \"Data Analyst\", \"percent_interest\": 75}, {\"field\": \"Engineer\", \"percent_interest\": 35}]}. Avoid any additional comments."
 
-        let pyshell = new PythonShell('./main.py');
+        let pyshell = new PythonShell('./scripts/generate_questions.py');
         // Send the prompt to the Python script
         pyshell.send(prompt);
         // Listen for messages from the Python script
@@ -64,37 +64,37 @@ exports.getQuiz = async (req, res) => {
 
 exports.submitAnswers = async (req, res) => {
     try {
-        const { answers } = req.body; 
+        const { answers } = req.body;
         const latestQuiz = await Quiz.findOne().sort({ createdAt: -1 }).limit(1);
-        if (!latestQuiz) {  return res.status(404).json({ message: 'No quizzes found' });   } 
-        const quizId = latestQuiz._id; 
+        if (!latestQuiz) { return res.status(404).json({ message: 'No quizzes found' }); }
+        const quizId = latestQuiz._id;
         if (!answers || !quizId) {
             return res.status(400).json({ message: 'Answers and quiz both fields are required' });
         }
         const answerPayload = {
-            question: latestQuiz.questions, 
-            answers: answers 
+            question: latestQuiz.questions,
+            answers: answers
         };
-        
+
         // Call the recommendations logic
-        const jsonString = await getRecommendations(answerPayload); 
+        const jsonString = await getRecommendations(answerPayload);
         const recommendations = JSON.parse(jsonString);
         console.log(recommendations)
 
         const recommendation = new Recommendation({
             quizId: quizId,
             recommendedFields: recommendations.recommended_fields.map(field => ({
-              field: field.field,
-              percent_interest: field.percent_interest,
-              description: field.description
+                field: field.field,
+                percent_interest: field.percent_interest,
+                description: field.description
             }))
-          });
-          console.log("2", recommendation);
-          await recommendation.save();
-          
+        });
+        console.log("2", recommendation);
+        await recommendation.save();
+
         return res.status(200).json({
             message: 'Answers submitted successfully and recommendations stored',
-            recommendations: recommendations 
+            recommendations: recommendations
         });
     } catch (err) {
         return res.status(500).json({ message: 'Error submitting answers', error: err.message });
@@ -105,12 +105,12 @@ exports.submitAnswers = async (req, res) => {
 // Function to get recommendations from the Python model
 async function getRecommendations(answerPayload) {
     return new Promise((resolve, reject) => {
-        let pyshell = new PythonShell('./main.py');
-            
+        let pyshell = new PythonShell('./scripts/get_recommendations.py');
+
         const prompt = {
             answer: `(Give me recommendations based on this quiz) {\"question\": ${JSON.stringify(answerPayload.question)}, \"answers\": ${JSON.stringify(answerPayload.answers)}}. Based on this, recommend fields of interest for me in a structured JSON format. Provide an array named 'recommended_fields' containing objects with 'field', 'percent_interest', and 'description' for each recommended area. Each object should be structured as follows: {\"field\": \"Field Name\", \"percent_interest\": InterestValue, \"description\": \"Brief description\"}. Provide an overall recommendation based on the quiz, not question-by-question. Avoid extra comments.`
         };
-            
+
         // Send the answer payload to the Python script
         pyshell.send(JSON.stringify(prompt));
         pyshell.on('message', function (message) {
